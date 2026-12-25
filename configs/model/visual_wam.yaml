@@ -1,0 +1,15 @@
+defaults:
+  - _arch
+  - _self_
+
+tactile_dit_config: null
+tactile_vae_ckpt: null
+tactile_reference_normalizer_pth: null
+action_tactile_attn_mode: first_frame
+
+loss:
+  lambda_video: 1.0
+  lambda_action: 1.0
+  lambda_tactile: 0.0
+  avtag:
+    enabled: false

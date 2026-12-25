@@ -1,0 +1,7 @@
+defaults:
+  - _arch
+  - _self_
+
+loss:
+  avtag:
+    enabled: false

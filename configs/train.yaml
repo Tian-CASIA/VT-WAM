@@ -1,0 +1,47 @@
+# @package _global_
+
+defaults:
+  - _self_
+  - data: null
+  - model: null
+  - task: null
+
+output_dir: ./runs/${task_slug:${hydra:runtime.choices.task}}_${model_slug:${hydra:runtime.choices.model}}_${now:%Y-%m-%d_%H-%M-%S}
+
+batch_size: 2
+num_workers: 4
+
+lr_scheduler_type: "cosine"
+learning_rate: 1.0e-4
+num_epochs: 1
+max_steps: null
+log_every: 100
+save_every: 5000
+eval_every: 200
+eval_num_inference_steps: 10
+log_train_action_phys: true
+
+tac_deform_eval:
+  n_obs_steps_real: 1
+
+gradient_accumulation_steps: 1
+mixed_precision: "bf16"
+seed: 42
+max_grad_norm: 1.0
+weight_decay: 0.0
+resume: null
+
+wandb:
+  enabled: true
+  workspace: null
+  project: vtwam
+  name: ${task_slug:${hydra:runtime.choices.task}}_${model_slug:${hydra:runtime.choices.model}}_${now:%Y-%m-%d_%H-%M-%S}
+  group: ${task_slug:${hydra:runtime.choices.task}}_${model_slug:${hydra:runtime.choices.model}}
+  mode: online
+
+hydra:
+  job:
+    chdir: false
+  run:
+    dir: .
+  output_subdir: null

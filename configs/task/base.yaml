@@ -1,0 +1,33 @@
+# @package _global_
+
+defaults:
+  - override /data: visual_tactile
+  - override /model: vtwam
+  - _self_
+
+batch_size: 16
+num_workers: 8
+learning_rate: 1.0e-4
+weight_decay: 1.0e-2
+mixed_precision: bf16
+max_grad_norm: 1.0
+lr_scheduler_type: cosine
+num_epochs: 1000
+max_steps: null
+log_every: 100
+eval_every: 200
+eval_num_inference_steps: 10
+save_every: 2500
+
+tac_deform_eval:
+  n_obs_steps_real: 1
+gradient_accumulation_steps: 1
+resume: null
+
+wandb:
+  enabled: true
+  workspace: null
+  project: vtwam
+  name: ${task_slug:${hydra:runtime.choices.task}}_${model_slug:${hydra:runtime.choices.model}}_${now:%Y-%m-%d_%H-%M-%S}
+  group: ${task_slug:${hydra:runtime.choices.task}}_${model_slug:${hydra:runtime.choices.model}}
+  mode: online

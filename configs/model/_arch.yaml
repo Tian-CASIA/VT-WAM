@@ -1,0 +1,107 @@
+_target_: vtwam.runtime.create_vtwam
+model_id: Wan-AI/Wan2.2-TI2V-5B
+tokenizer_model_id: Wan-AI/Wan2.1-T2V-1.3B
+tokenizer_max_len: 128
+load_text_encoder: false
+proprio_dim: ${data.train.processor.proprio_output_dim}
+redirect_common_files: true
+mot_checkpoint_mixed_attn: true
+action_dit_pretrained_path: ${oc.env:VTWAM_ACTION_DIT_CKPT,checkpoints/ActionDiT_linear_interp_Wan22_alphascale_1024hdim.pt}
+skip_dit_load_from_pretrain: false
+tactile_deform_encode_mode: split_f0_f18
+tactile_vae_ckpt: ${oc.env:VTWAM_TACTILE_VAE_CKPT,checkpoints/tactile_vae/tactilevae.pth}
+tactile_vae_latent_layout: pad10x6
+tactile_latent_adapter: conv1x1
+tactile_reference_normalizer_pth: ${oc.env:VTWAM_TACTILE_NORMALIZER,checkpoints/tactile_vae/tactilevae_normalizer.pth}
+action_tactile_attn_mode: full
+video_tactile_attn_mode: "off"
+
+video_dit_config:
+  has_image_input: false
+  patch_size: [1, 2, 2]
+  in_dim: 48
+  hidden_dim: 3072
+  ffn_dim: 14336
+  freq_dim: 256
+  text_dim: 4096
+  out_dim: 48
+  num_heads: 24
+  attn_head_dim: 128
+  num_layers: 30
+  eps: 1.0e-06
+  seperated_timestep: true
+  require_clip_embedding: false
+  require_vae_embedding: false
+  fuse_vae_embedding_in_latents: true
+  use_gradient_checkpointing: ${model.mot_checkpoint_mixed_attn}
+  video_attention_mask_mode: "first_frame_causal"
+  action_conditioned: false
+  action_dim: ${data.train.processor.action_output_dim}
+  action_group_causal_mask_mode: "group_diagonal"
+
+action_dit_config:
+  action_dim: ${data.train.processor.action_output_dim}
+  hidden_dim: 1024
+  ffn_dim: 4096
+  num_heads: 24
+  attn_head_dim: 128
+  num_layers: 30
+  text_dim: 4096
+  freq_dim: 256
+  eps: 1.0e-06
+  use_gradient_checkpointing: ${model.mot_checkpoint_mixed_attn}
+
+tactile_dit_config:
+  has_image_input: false
+  patch_size: [1, 2, 2]
+  in_dim: 48
+  hidden_dim: 1024
+  ffn_dim: 4096
+  freq_dim: 256
+  text_dim: 4096
+  out_dim: 48
+  num_heads: 24
+  attn_head_dim: 128
+  num_layers: 30
+  eps: 1.0e-06
+  seperated_timestep: true
+  require_clip_embedding: false
+  require_vae_embedding: false
+  fuse_vae_embedding_in_latents: true
+  use_gradient_checkpointing: ${model.mot_checkpoint_mixed_attn}
+  video_attention_mask_mode: "first_frame_causal"
+  action_conditioned: false
+  action_dim: ${data.train.processor.action_output_dim}
+  action_group_causal_mask_mode: "group_diagonal"
+
+video_scheduler:
+  train_shift: 5.0
+  infer_shift: 5.0
+  num_train_timesteps: 1000
+
+action_scheduler:
+  train_shift: 5.0
+  infer_shift: 5.0
+  num_train_timesteps: 1000
+
+loss:
+  lambda_video: 1.0
+  lambda_action: 1.0
+  lambda_tactile: 1.0
+  avtag:
+    enabled: false
+    mode: tactile_gt_visual
+    label_key: contact_label
+    supervision: all_steps
+    action_video_freq_ratio: 4
+    contact_only: true
+    contact_threshold: 0.5
+    layers: all
+    layer_reduce: mean
+    epsilon: 1.0e-6
+    stop_env_key_grad: true
+    tactile_gt_visual:
+      lambda: 0.05
+      loss_warmup_steps: 0
+      margin: 0.0
+      ranking_soft: false

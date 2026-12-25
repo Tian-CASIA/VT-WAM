@@ -1,0 +1,9 @@
+defaults:
+  - visual_tactile
+  - _self_
+
+train:
+  dataset_dirs:
+    - ${data.data_root}/wipe_board
+  max_episodes_per_dataset:
+    - 100

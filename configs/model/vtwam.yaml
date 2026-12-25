@@ -1,0 +1,25 @@
+defaults:
+  - _arch
+  - _self_
+
+loss:
+  lambda_video: 1.0
+  lambda_action: 1.0
+  lambda_tactile: 1.0
+  avtag:
+    enabled: true
+    mode: tactile_gt_visual
+    label_key: contact_label
+    supervision: all_steps
+    action_video_freq_ratio: 4
+    contact_only: true
+    contact_threshold: 0.5
+    layers: all
+    layer_reduce: mean
+    epsilon: 1.0e-6
+    stop_env_key_grad: true
+    tactile_gt_visual:
+      lambda: 0.05
+      loss_warmup_steps: 0
+      margin: 0.0
+      ranking_soft: false

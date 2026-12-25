@@ -1,0 +1,6 @@
+# @package _global_
+
+defaults:
+  - base
+  - override /data: insert_tube
+  - _self_
